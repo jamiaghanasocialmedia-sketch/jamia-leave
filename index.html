@@ -438,7 +438,7 @@ $('#submitBtn').onclick = async () => {
     $('#bar').style.width = '100%'; show('done');
   } catch (err) {
     console.error(err);
-    $('#err-submit').textContent = 'Oops! something went wrong. Please try again.';
+    $('#err-submit').textContent = 'Oops! something went wrong. Please try again. (' + (err && err.message ? err.message : 'unknown error') + ')';
     btn.disabled = false; btn.textContent = 'Submit ✓';
   }
 };
