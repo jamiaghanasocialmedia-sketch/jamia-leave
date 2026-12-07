@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leave Application</title>
+<meta name="description" content="Whenever you need a leave of absence from Jamia">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f8f9fa; --ink:#212529; --muted:#6c757d; --btn:#343a40; --btn-ink:#f8f9fa;
+    --line:#212529; --err:#c0392b; --ok:#2e7d32;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Ubuntu,sans-serif,"Noto Color Emoji";
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:72px 24px 96px;min-height:100vh}
+  h1{font-size:30px;font-weight:500;margin:0 0 8px;line-height:1.2}
+  h1 sup{font-size:.55em;margin-left:3px}
+  .rules{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 40px}
+  .rules b{font-weight:700}
+  label.q{display:block;font-size:18px;color:var(--muted);margin:0 0 14px;line-height:1.4}
+  label.q b{font-weight:700}
+  .req{color:var(--ink)}
+  input[type=text],input[type=email],input[type=date],textarea,select{
+    width:100%;font:inherit;font-size:18px;color:var(--ink);background:transparent;
+    border:0;border-bottom:.8px solid var(--line);border-radius:0;padding:8px 0;outline:none;
+  }
+  select{border:1px solid var(--line);border-radius:8px;padding:14px 12px;font-size:17px;background:#fff}
+  select:focus{border-width:1px;padding-bottom:14px;box-shadow:0 0 0 2px #adb5bd}
+  textarea{resize:vertical;min-height:84px;line-height:1.4}
+  input::placeholder,textarea::placeholder{color:#9aa0a6}
+  input:focus,textarea:focus,select:focus{border-bottom-width:2px;padding-bottom:7px}
+  .step{display:none;animation:in .25s ease}
+  .step.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .actions{display:flex;align-items:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+  button{
+    font:inherit;font-weight:700;font-size:16px;background:var(--btn);color:var(--btn-ink);
+    border:0;border-radius:6px;padding:10px 16px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;
+  }
+  button:hover{background:#23272b}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid #adb5bd;font-weight:500}
+  button.ghost:hover{background:#e9ecef}
+  .hint{font-size:12px;color:var(--muted)}
+  .err{color:var(--err);font-size:14px;margin-top:8px;min-height:18px}
+  .note{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .choices{display:flex;flex-direction:column;gap:10px}
+  .choice{
+    display:flex;align-items:center;gap:12px;border:1px solid #adb5bd;border-radius:6px;
+    padding:10px 14px;font-size:17px;cursor:pointer;background:#fff;
+  }
+  .choice:hover{border-color:var(--ink)}
+  .choice input{accent-color:var(--btn);width:18px;height:18px;margin:0}
+  .choice.sel{border-color:var(--ink);background:#eef0f2}
+  .sig{border:1px dashed #868e96;border-radius:6px;background:#fff;touch-action:none;width:100%;height:180px;display:block}
+  .progress{position:fixed;top:0;left:0;height:4px;background:var(--btn);width:0;transition:width .3s}
+  .center{text-align:center;padding-top:18vh}
+  .center h2{font-size:28px;font-weight:500;margin:0 0 10px}
+  .center p{color:var(--muted);font-size:18px;margin:6px 0}
+  .center a{color:var(--ink);cursor:pointer;text-decoration:underline;margin:0 8px}
+  footer{position:fixed;bottom:0;right:0;padding:10px 14px;font-size:12px;color:var(--muted)}
+  footer a{color:inherit}
+  #review dl{margin:0}
+  #review dt{font-size:13px;color:var(--muted);margin-top:14px}
+  #review dd{margin:2px 0 0;font-size:17px;white-space:pre-wrap}
+  #review img{border:1px solid #ced4da;border-radius:6px;background:#fff;max-width:100%}
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+<div class="wrap">
+
+  <!-- Step 0: intro + access key -->
+  <section class="step active" data-step="0" data-gate="1">
+    <h1>Leave Application<sup>*</sup></h1>
+    <p class="rules">
+      1. Leave must be requested before departure except in emergencies.<br>
+      <b>2. In the event of a medical emergency requiring you or a family member to visit the hospital, or any other unforeseen emergency, you should attend to the situation without delay and submit this application at a later time that is convenient for you.</b>
+    </p>
+    <label class="q" for="key">Enter your <b>issued access key</b> to continue:</label>
+    <input type="text" id="key" placeholder="type here..." autocomplete="off">
+    <div class="err" id="err-key"></div>
+    <div class="actions"><button data-next>Submit ✓</button><span class="hint">press Ctrl + Enter ↵</span></div>
+  </section>
+
+  <!-- Step 1: Name -->
+  <section class="step" data-step="1">
+    <label class="q" for="name">Name <span class="req">*</span></label>
+    <select id="name"></select>
+    <div class="err"></div>
+    <div class="actions"><button data-next>OK ✓</button><span class="hint">press Enter ↵</span></div>
+  </section>
+
+  <!-- Step 2: Email -->
+  <section class="step" data-step="2">
+    <label class="q" for="email">Please enter your email address <span class="req">*</span></label>
+    <input type="email" id="email" placeholder="john@example.com" autocomplete="email">
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 3: Type of leave -->
+  <section class="step" data-step="3">
+    <label class="q">Type of Leave <span class="req">*</span></label>
+    <div class="choices" id="leaveType"></div>
+    <label class="choice" id="abSingleWrap" style="display:none;margin-left:28px"><input type="checkbox" id="abSingle"> Leaving after break</label>
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 4: Destination & reason -->
+  <section class="step" data-step="4">
+    <label class="q" for="reason">Destination &amp; Reason <span class="req">*</span></label>
+    <textarea id="reason" placeholder="Your answer here..."></textarea>
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 5: Duration -->
+  <section class="step" data-step="5">
+    <label class="q">Duration of Leave <span class="req">*</span></label>
+    <div class="choices" id="duration">
+      <label class="choice"><input type="radio" name="dur" value="Single-day leave"> Single-day leave</label>
+      <label class="choice"><input type="radio" name="dur" value="Multi-day leave"> Multi-day leave</label>
+    </div>
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 6a: single-day date -->
+  <section class="step" data-step="6" data-show="single">
+    <label class="q" for="date1">Single-day leave Date <span class="req">*</span></label>
+    <input type="date" id="date1">
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 6b: multi-day start -->
+  <section class="step" data-step="7" data-show="multi">
+    <label class="q" for="start">Multi-day leave Start Date <span class="req">*</span></label>
+    <input type="date" id="start">
+    <p class="note"><b>For any leave request longer than three days</b>, kindly submit a written request to the <b>Registrar's office</b> or the <b>Vice Principal</b> and ensure that you receive approval before depart.</p>
+    <label class="q" for="end" style="margin-top:28px">Multi-day leave End Date <span class="req">*</span></label>
+    <input type="date" id="end">
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 8b: per-day type of leave (multi-day only) -->
+  <section class="step" data-step="8b">
+    <label class="q">Type of Leave for each day <span class="req">*</span></label>
+    <p class="note" style="margin-top:-4px">Office hours: Sun–Wed 8:00 AM–1:30 PM · Thu 8:00–10:30 AM · Sat 9:00 AM–12:00 PM · Fri: no office hours. Adjust any day if needed.</p>
+    <div id="dayRows"></div>
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>OK ✓</button></div>
+  </section>
+
+  <!-- Step 9: signature -->
+  <section class="step" data-step="9">
+    <label class="q">Please sign here <span class="req">*</span></label>
+    <canvas id="sig" class="sig" width="900" height="360"></canvas>
+    <div class="actions" style="margin-top:12px"><button type="button" class="ghost" id="clearSig">Clear</button></div>
+    <div class="err"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button data-next>Review ✓</button></div>
+  </section>
+
+  <!-- Step 10: review + submit -->
+  <section class="step" data-step="10" id="review">
+    <label class="q">Please check your application</label>
+    <dl id="reviewList"></dl>
+    <div class="err" id="err-submit"></div>
+    <div class="actions"><button class="ghost" data-prev>Back</button><button id="submitBtn">Submit ✓</button></div>
+  </section>
+
+  <!-- Confirmation -->
+  <section class="step center" data-step="done">
+    <h2>Your application will be processed soon</h2>
+    <p>Kindly check your email in a few minutes.</p>
+    <p><b>Jazakallah</b></p>
+    <p><a id="returnLink">Return?</a></p>
+  </section>
+
+  <!-- Access denied -->
+  <section class="step center" data-step="denied">
+    <h2>You do not have access to this application</h2>
+    <p>That's all. You may now close this window.</p>
+    <p><a id="startLink">Start?</a><a id="closeLink">Close</a></p>
+  </section>
+</div>
+
+
+<script>
+/* ============ CONFIGURATION — edit these ============ */
+const CONFIG = {
+  // Issued access keys -> teacher name. A valid key unlocks the form and pre-selects that teacher.
+  // NOTE: anyone who opens this file's source can read these keys. Fine for internal use; use a server-side check for real security.
+  ACCESS_KEYS: {
+    "MKBaig47":   { name: "Mirza Khalil Ahmed Baig",  email: "registryjamia@gmail.com" },
+    "MNaseer82":  { name: "Mohammed Naseerullah",     email: "naseerjee@hotmail.com" },
+    "SMButter16": { name: "Sajid Mahmood Butter",     email: "buttersajid20@gmail.com" },
+    "AISaqib59":  { name: "Anwar Iqbal Saqib",        email: "anwariqbalsaqib@gmail.com" },
+    "AHTariq73":  { name: "Abdul Hady Tariq",         email: "haditariq82@gmail.com" },
+    "MAKhan28":   { name: "Muhammad Azhar Khan",      email: "azharmangla1986@gmail.com" },
+    "SAhmed94":   { name: "Sarfaraz Ahmed",           email: "sarfrazadeel86@gmail.com" },
+    "FASyed35":   { name: "Fahad Ahmad Syed",         email: "fahad_syed87@hotmail.com" },
+    "ShAsif61":   { name: "Shahood Asif",             email: "shahood.asif88@gmail.com" },
+    "OARauf88":   { name: "Omoyele Abdur Rauf",       email: "omoakb@gmail.com" },
+    "SBJafar42":  { name: "Sherrif Bin Jafar Darko",  email: "sherrifjafar90@gmail.com" },
+    "SFarouk17":  { name: "Sekyi Farouk",             email: "fkayjai@gmail.com" },
+    "AKamal65":   { name: "Ahmad Kamal",              email: "ahmadkamal2k00@gmail.com" },
+    "UYeboah31":  { name: "Usman Yeboah",             email: "yeboahhafiz1@gmail.com" },
+    "JMehmood76": { name: "Jazib Mehmood",            email: "jazib2041@gmail.com" },
+    "Fazyusuf003": { name: "Yusuf Fazakir",           email: "yusuffazakir@gmail.com" }
+  },
+  // Options shown under "Type of Leave" (replace with the real list from the original form)
+  LEAVE_TYPES: ["Leave (Office hours/days)", "Station Leave (Non Office hours/days)", "Sick Leave", "Office Duty"],
+  NAMES: ["Mirza Khalil Ahmed Baig","Sajid Mahmood Butter","Mohammed Naseerullah","Anwar Iqbal Saqib","Abdul Hady Tariq","Muhammad Azhar Khan","Sarfaraz Ahmed","Fahad Ahmad Syed","Shahood Asif","Omoyele Abdur Rauf","Sherrif Bin Jafar Darko","Sekyi Farouk","Ahmad Kamal","Usman Yeboah","Jazib Mehmood","Yusuf Fazakir"],
+  // Where to POST the submission as JSON (e.g. Formspree, Google Apps Script, your own API). Empty = no network call.
+  ENDPOINT: "https://formsubmit.co/ajax/jamiaattendancegh@gmail.com"
+};
+/* ==================================================== */
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const steps = $$('.step[data-step]');
+const state = { i: 0, history: [] };
+
+// Build leave-type radios
+$('#leaveType').innerHTML = CONFIG.LEAVE_TYPES.map(t =>
+  `<label class="choice"><input type="radio" name="lt" value="${t}"> ${t}</label>`).join('');
+// Put "Leaving after break" directly under the first option (Leave – Office hours/days)
+$('#leaveType').firstElementChild.after($('#abSingleWrap'));
+document.addEventListener('change', e => {
+  if (e.target.type === 'radio') {
+    $$(`input[name="${e.target.name}"]`).forEach(r => r.closest('.choice').classList.toggle('sel', r.checked));
+    if (e.target.name === 'lt') updateAbSingle();
+  }
+});
+
+const val = id => $(id).value.trim();
+// No "leaving after break" option on Saturdays
+function hasBreak(dateStr) { return !!dateStr && new Date(dateStr + 'T00:00:00').getDay() !== 6; }
+function updateAbSingle() {
+  const show = radio('lt') === CONFIG.LEAVE_TYPES[0] && hasBreak(val('#date1'));
+  $('#abSingleWrap').style.display = show ? 'flex' : 'none';
+  if (!show) $('#abSingle').checked = false;
+}
+const radio = n => ($(`input[name="${n}"]:checked`) || {}).value || '';
+const isMulti = () => radio('dur') === 'Multi-day leave';
+$('#name').innerHTML = '<option value="">Please select an option</option>' + CONFIG.NAMES.map(n => `<option>${n}</option>`).join('');
+
+// Limit end date to at most 3 days (inclusive) after the start date
+function limitEnd() {
+  const s = val('#start'), end = $('#end');
+  if (!s) { end.removeAttribute('min'); end.removeAttribute('max'); return; }
+  const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + 2);
+  end.min = s; end.max = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if (end.value && (end.value < end.min || end.value > end.max)) end.value = '';
+}
+$('#start').addEventListener('change', limitEnd);
+
+// Which step ids are in the flow, in order
+function flow() {
+  const f = ['0','1','2','4','5'];
+  f.push(...(isMulti() ? ['7','8b'] : ['6','3']));
+  f.push('9','10');
+  return f;
+}
+
+function show(id) {
+  steps.forEach(s => s.classList.toggle('active', s.dataset.step === String(id)));
+  const f = flow(), idx = f.indexOf(String(id));
+  $('#bar').style.width = idx >= 0 ? (idx / (f.length - 1) * 100) + '%' : '100%';
+  state.cur = String(id);
+  const inp = $('.step.active input:not([type=radio]), .step.active textarea');
+  if (inp) setTimeout(() => inp.focus(), 50);
+}
+
+function setErr(msg) {
+  const e = $('.step.active .err'); if (e) e.textContent = msg || '';
+  return !msg;
+}
+
+function validate(id) {
+  switch (id) {
+    case '0': {
+      const k = val('#key');
+      if (!k) return setErr('Please fill this in');
+      const hit = Object.keys(CONFIG.ACCESS_KEYS).find(x => x.toLowerCase() === k.toLowerCase());
+      const who = hit ? CONFIG.ACCESS_KEYS[hit] : null;
+      if (!who) { show('denied'); return false; }
+      $('#name').value = who.name; $('#name').disabled = true;
+      $('#email').value = who.email;
+      return setErr('');
+    }
+    case '1': return setErr(val('#name') ? '' : 'Please fill this in');
+    case '2': return setErr(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('#email')) ? '' : 'Please enter a valid email address');
+    case '3': return setErr(radio('lt') ? '' : 'Please make a selection');
+    case '4': return setErr(val('#reason') ? '' : 'Please fill this in');
+    case '5': return setErr(radio('dur') ? '' : 'Please make a selection');
+    case '6': return setErr(val('#date1') ? '' : 'Please pick a date');
+    case '7': {
+      if (!val('#start')) return setErr('Please pick a start date');
+      if (!val('#end')) return setErr('Please pick an end date');
+      if (val('#end') < val('#start')) return setErr('End date cannot be before the start date');
+      const days = Math.round((new Date(val('#end')) - new Date(val('#start'))) / 86400000) + 1;
+      if (days > 3) return setErr('Leave longer than three days cannot be applied for here. Please submit a written request to the Registrar\'s office or the Vice Principal and get approval before departing.');
+      return setErr('');
+    }
+    case '9': return setErr(sigHasInk ? '' : 'Please sign above');
+  }
+  return true;
+}
+
+function next() {
+  const f = flow(), id = state.cur || '0';
+  if (!validate(id)) return;
+  const n = f[f.indexOf(id) + 1];
+  if (n === '3') updateAbSingle();
+  if (n === '8b') buildDays();
+  if (n === '10') buildReview();
+  state.history.push(id);
+  show(n);
+}
+function prev() { const p = state.history.pop(); if (p) show(p); }
+
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-next]')) next();
+  else if (e.target.closest('[data-prev]')) prev();
+});
+document.addEventListener('keydown', e => {
+  const id = state.cur || '0';
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && !['10','done','denied'].includes(id)) { e.preventDefault(); next(); }
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !['10','done','denied'].includes(id)) { e.preventDefault(); next(); }
+});
+
+// Signature pad
+const cv = $('#sig'), cx = cv.getContext('2d');
+let drawing = false, sigHasInk = false;
+cx.lineWidth = 4; cx.lineCap = 'round'; cx.lineJoin = 'round'; cx.strokeStyle = '#212529';
+const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+cv.addEventListener('pointerdown', e => { drawing = true; cv.setPointerCapture(e.pointerId); const [x,y] = pos(e); cx.beginPath(); cx.moveTo(x,y); });
+cv.addEventListener('pointermove', e => { if (!drawing) return; const [x,y] = pos(e); cx.lineTo(x,y); cx.stroke(); sigHasInk = true; });
+['pointerup','pointercancel'].forEach(t => cv.addEventListener(t, () => drawing = false));
+$('#clearSig').onclick = () => { cx.clearRect(0,0,cv.width,cv.height); sigHasInk = false; };
+
+// Per-day leave types (multi-day)
+const OFFICE_HOURS = {0:'8:00 AM – 1:30 PM',1:'8:00 AM – 1:30 PM',2:'8:00 AM – 1:30 PM',3:'8:00 AM – 1:30 PM',4:'8:00 AM – 10:30 AM',5:null,6:'9:00 AM – 12:00 PM'};
+const OFFICE_TYPE = CONFIG.LEAVE_TYPES[0], STATION_TYPE = CONFIG.LEAVE_TYPES[1];
+let dayTypes = {}, dayAB = {};
+function fmtDay(d){ return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
+function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function buildDays() {
+  const s = new Date(val('#start')+'T00:00:00'), e = new Date(val('#end')+'T00:00:00');
+  const box = $('#dayRows'); box.innerHTML = '';
+  for (let d = new Date(s), n = 0; d <= e && n < 62; d.setDate(d.getDate()+1), n++) {
+    const key = iso(d), oh = OFFICE_HOURS[d.getDay()];
+    if (!dayTypes[key]) dayTypes[key] = oh ? OFFICE_TYPE : STATION_TYPE;
+    const row = document.createElement('div');
+    row.style.cssText = 'margin:0 0 16px';
+    row.innerHTML = `<div style="font-size:16px;font-weight:700">${fmtDay(d)}</div>
+      <div class="hint" style="margin:2px 0 6px">${oh ? 'Office hours: '+oh : 'No office hours (non-office day)'}</div>
+      <select data-day="${key}">${CONFIG.LEAVE_TYPES.map(t=>`<option${t===dayTypes[key]?' selected':''}>${t}</option>`).join('')}</select>
+      <label class="choice" data-abwrap style="margin-top:8px;display:${dayTypes[key]===OFFICE_TYPE&&hasBreak(key)?'flex':'none'}"><input type="checkbox" data-ab="${key}"${dayAB[key]?' checked':''}> Leaving after break</label>`;
+    box.appendChild(row);
+  }
+  $$('select[data-day]', box).forEach(sel => sel.onchange = () => {
+    dayTypes[sel.dataset.day] = sel.value;
+    const wrap = sel.parentElement.querySelector('[data-abwrap]'), cb = wrap.querySelector('input');
+    const office = sel.value === OFFICE_TYPE && hasBreak(sel.dataset.day);
+    wrap.style.display = office ? 'flex' : 'none';
+    if (!office) { cb.checked = false; dayAB[sel.dataset.day] = false; }
+  });
+  $$('input[data-ab]', box).forEach(cb => cb.onchange = () => dayAB[cb.dataset.ab] = cb.checked);
+}
+function dayList() {
+  if (!isMulti()) return null;
+  return $$('select[data-day]').map(s => ({ date: s.dataset.day, type: s.value, afterBreak: !!dayAB[s.dataset.day] && s.value === OFFICE_TYPE && hasBreak(s.dataset.day) }));
+}
+
+// Review + submit
+function payload() {
+  const days = dayList();
+  return {
+    accessKey: val('#key'), name: val('#name'), email: val('#email'),
+    leaveType: days ? [...new Set(days.map(d => d.type))].join(' + ') : radio('lt'), dayTypes: days,
+    afterBreak: days ? null : $('#abSingle').checked, destinationReason: val('#reason'), duration: radio('dur'),
+    date: isMulti() ? null : val('#date1'),
+    startDate: isMulti() ? val('#start') : null, endDate: isMulti() ? val('#end') : null,
+    signature: cv.toDataURL('image/png'), submittedAt: new Date().toISOString()
+  };
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function leaveText(p) {
+  return p.dayTypes
+    ? p.dayTypes.map(d => fmtDay(new Date(d.date+'T00:00:00'))+' — '+d.type+(d.afterBreak?' (leaving after break)':'')).join('\n')
+    : p.leaveType + (p.afterBreak ? ' (leaving after break)' : '');
+}
+function buildReview() {
+  const p = payload();
+  const perDay = leaveText(p);
+  const rows = [['Name',p.name],['Email',p.email],['Type of Leave',perDay],['Destination & Reason',p.destinationReason],['Duration',p.duration],
+    ...(isMulti() ? [['Start date',p.startDate],['End date',p.endDate]] : [['Leave date',p.date]])];
+  $('#reviewList').innerHTML = rows.map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('') +
+    `<dt>Signature</dt><dd><img src="${p.signature}" alt="Signature" width="240"></dd>`;
+}
+$('#submitBtn').onclick = async () => {
+  const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  $('#err-submit').textContent = '';
+  try {
+    const p = payload();
+    const fd = new FormData();
+    fd.append('_subject', 'Leave Application — ' + p.name);
+    fd.append('_template', 'table');
+    fd.append('_captcha', 'false');
+    fd.append('_autoresponse', 'Your leave application has been received and sent to the office. Jazakallah.');
+    fd.append('Name', p.name);
+    fd.append('email', p.email);
+    fd.append('Type of Leave', leaveText(p));
+    fd.append('Destination & Reason', p.destinationReason);
+    fd.append('Duration of Leave', p.duration);
+    if (isMulti()) { fd.append('Multi-day leave Start Date', p.startDate); fd.append('Multi-day leave End Date', p.endDate); }
+    else fd.append('Single-day leave Date', p.date);
+    fd.append('Access key used', p.accessKey);
+    fd.append('Submitted at', new Date().toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'short' }));
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+    fd.append('Signature', blob, 'signature.png');
+    const r = await fetch(CONFIG.ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === 'false' || j.success === false) throw new Error(j.message || 'send failed');
+    $('#bar').style.width = '100%'; show('done');
+  } catch (err) {
+    console.error(err);
+    $('#err-submit').textContent = 'Oops! something went wrong. Please try again.';
+    btn.disabled = false; btn.textContent = 'Submit ✓';
+  }
+};
+
+// Return / Start / Close
+function reset() { location.reload(); }
+$('#returnLink').onclick = reset;
+$('#startLink').onclick = reset;
+$('#closeLink').onclick = () => { window.close(); $('#closeLink').textContent = 'You may close this tab'; };
+</script>
+</body>
+</html>
